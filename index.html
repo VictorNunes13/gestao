@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ouro da Fruta · Gestão</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#143a03">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ouro da Fruta">
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;background:#143a03;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+  #carregando{position:fixed;inset:0;display:grid;place-items:center;background:#143a03;color:#f6dd92;
+    font:600 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .4s;z-index:2}
+  #carregando img{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 14px}
+  #carregando.sai{opacity:0;pointer-events:none}
+  #ajuda{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:none;
+    background:#fff;color:#143a03;border-radius:14px;padding:12px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);
+    font:500 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:min(92vw,460px);text-align:center}
+  #ajuda a{color:#143a03;font-weight:700}
+</style>
+</head>
+<body>
+<div id="carregando"><div><img src="icone-192.png" alt="">Abrindo o sistema…</div></div>
+<div id="ajuda">Não abriu? Na primeira vez em cada aparelho é preciso entrar com a conta Google.
+  <a id="direto" href="#" target="_top">Toque aqui para abrir e entrar</a>.</div>
+<script>
+  // Endereço do sistema (Google Apps Script)
+  var SISTEMA = 'https://script.google.com/macros/s/AKfycbzTgkyYYq_R88dgXJamSyDQMZW1UFZkTVtKql4BghIvW0c0OeLQVV4boNakMQKn26xl3w/exec';
+  document.getElementById('direto').href = SISTEMA;
+
+  // iPhone/iPad: o Safari bloqueia o login do Google dentro de outra página,
+  // então nesses aparelhos o sistema abre direto. Use ?direto=1 para forçar em qualquer aparelho.
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios || /[?&]direto=1/.test(location.search)) {
+    location.replace(SISTEMA);
+  } else {
+    var f = document.createElement('iframe');
+    f.src = SISTEMA;
+    f.title = 'Ouro da Fruta · Gestão';
+    f.allow = 'clipboard-read; clipboard-write; fullscreen';
+    document.body.appendChild(f);
+    var ok = false;
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.ofg === 'ok') { ok = true; tira(); document.getElementById('ajuda').style.display = 'none'; }
+    });
+    function tira() { document.getElementById('carregando').className = 'sai'; }
+    f.addEventListener('load', function () { setTimeout(tira, 1500); });
+    // se o sistema não avisar que abriu em 15 s, mostra a ajuda para entrar
+    setTimeout(function () { if (!ok) document.getElementById('ajuda').style.display = 'block'; }, 15000);
+  }
+</script>
+</body>
+</html>
